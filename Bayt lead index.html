@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Qualifier | Bayt Al Shaffaf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0c0d; --bg-2:#0f1213;
+    --panel:rgba(255,255,255,0.035); --panel-strong:rgba(255,255,255,0.06);
+    --line:rgba(255,255,255,0.10); --line-soft:rgba(255,255,255,0.06);
+    --ink:#f3f5f4; --ink-soft:#a7aeac; --ink-faint:#6b7270;
+    --accent:#7dd6a7; --accent-deep:#3f9d6e; --accent-glow:rgba(125,214,167,0.35);
+    --alu:#cdb798; --alu-soft:rgba(205,183,152,0.18);
+    --cool:#9ed3e6; --hot:#f0a868;
+    --radius:16px; --radius-lg:22px;
+    --display:"Fraunces",Georgia,serif; --ui:"Hanken Grotesk",-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--ui);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
+  .atmos{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .atmos::before{content:"";position:absolute;width:60vw;height:60vw;left:-10vw;top:-15vw;background:radial-gradient(circle,var(--accent-glow),transparent 62%);filter:blur(40px);opacity:.5}
+  .atmos::after{content:"";position:absolute;width:55vw;height:55vw;right:-15vw;bottom:-20vw;background:radial-gradient(circle,rgba(205,183,152,0.16),transparent 60%);filter:blur(50px);opacity:.7}
+  .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.45;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+  .wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:0 28px 80px}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:26px 0 18px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand img{height:38px;width:auto;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+  .brand .fallback{font-family:var(--display);font-size:19px;letter-spacing:.04em;font-weight:500}
+  .badge{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);border:1px solid var(--line);padding:7px 13px;border-radius:100px;background:var(--panel);backdrop-filter:blur(8px)}
+
+  .stepper{display:flex;gap:8px;margin:8px 0 34px;flex-wrap:wrap}
+  .stepper .st{flex:1;min-width:120px;position:relative}
+  .stepper .bar{height:3px;border-radius:3px;background:var(--line-soft);overflow:hidden}
+  .stepper .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent-deep),var(--accent));transition:width .6s cubic-bezier(.22,1,.36,1)}
+  .stepper .lbl{font-size:11px;letter-spacing:.13em;text-transform:uppercase;margin-top:10px;color:var(--ink-faint);transition:color .4s}
+  .stepper .st.active .lbl{color:var(--ink)} .stepper .st.done .lbl{color:var(--accent)}
+  .stepper .st.active .bar i,.stepper .st.done .bar i{width:100%}
+
+  .step{display:none;animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+  .step.show{display:block}
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  .eyebrow{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;font-weight:600}
+  h1{font-family:var(--display);font-weight:400;font-size:clamp(30px,5vw,52px);line-height:1.04;letter-spacing:-.01em}
+  h1 em{font-style:italic;color:var(--accent)}
+  .lede{color:var(--ink-soft);max-width:640px;margin-top:16px;font-size:16px}
+  .section-head{margin-bottom:26px}
+
+  .grid{display:grid;gap:14px}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:880px){.grid.cols-3{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.grid.cols-2,.grid.cols-3{grid-template-columns:1fr}}
+
+  .card{position:relative;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);backdrop-filter:blur(10px);padding:22px;cursor:pointer;transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .3s,background .3s,box-shadow .3s;overflow:hidden}
+  .card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.07),transparent 45%);opacity:0;transition:opacity .3s}
+  .card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.22);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .card:hover::after{opacity:1}
+  .card.sel{border-color:var(--accent);background:linear-gradient(160deg,rgba(125,214,167,.12),var(--panel-strong));box-shadow:0 0 0 1px var(--accent-deep),0 14px 40px var(--accent-glow)}
+  .card .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;background:var(--alu-soft);border:1px solid var(--line);color:var(--alu)}
+  .card.sel .ic{background:rgba(125,214,167,.16);color:var(--accent);border-color:var(--accent-deep)}
+  .card .ic svg{width:24px;height:24px;stroke-width:1.4}
+  .card h3{font-family:var(--display);font-weight:500;font-size:19px;letter-spacing:-.01em}
+  .card p{color:var(--ink-soft);font-size:13.5px;margin-top:7px}
+  .card .tick{position:absolute;top:16px;right:16px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;transition:.3s}
+  .card.sel .tick{background:var(--accent);border-color:var(--accent)}
+  .card .tick svg{width:12px;height:12px;opacity:0;transition:.3s;stroke:#0a0c0d;stroke-width:3}
+  .card.sel .tick svg{opacity:1}
+  .card .tag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);border:1px solid var(--line-soft);border-radius:100px;padding:3px 9px;display:inline-block;margin-top:14px}
+
+  .config{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start}
+  @media(max-width:1000px){.config{grid-template-columns:1fr}}
+  .opt-block{margin-bottom:24px}
+  .opt-block > .h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+  .opt-block > .h .t{font-family:var(--display);font-size:18px;font-weight:500}
+  .opt-block > .h .s{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+  .opt-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+  .opt{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:13px 15px;cursor:pointer;transition:.25s;position:relative}
+  .opt:hover{border-color:rgba(255,255,255,.2);background:var(--panel-strong)}
+  .opt.sel{border-color:var(--accent);background:linear-gradient(120deg,rgba(125,214,167,.10),var(--panel-strong))}
+  .opt .radio{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--line);flex:0 0 auto;transition:.25s;position:relative}
+  .opt.sel .radio{border-color:var(--accent)}
+  .opt.sel .radio::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:var(--accent)}
+  .opt .meta .n{font-size:14px;font-weight:500;line-height:1.2}
+  .opt .meta .d{font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+
+  /* ---- prospect snapshot sidebar ---- */
+  .snap{position:sticky;top:24px;border:1px solid var(--line);border-radius:var(--radius-lg);background:linear-gradient(170deg,rgba(255,255,255,.05),rgba(255,255,255,.02));backdrop-filter:blur(16px);padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  @media(max-width:1000px){.snap{position:relative;top:0}}
+  .snap .sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .snap .lab{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint)}
+  .snap .live{display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .snap .live .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent-glow);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent-glow)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  .ready-big{font-family:var(--display);font-size:62px;line-height:1;font-weight:400;letter-spacing:-.02em;margin:6px 0 2px}
+  .ready-big .u{font-size:20px;color:var(--ink-faint);font-family:var(--ui)}
+  .snap .sc-sub{font-size:12.5px;color:var(--ink-soft);margin-bottom:16px}
+  .gauge .track{height:9px;border-radius:100px;background:var(--line-soft);position:relative;overflow:hidden}
+  .gauge .track i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:100px;background:linear-gradient(90deg,var(--cool),var(--alu),var(--accent));transition:width .7s cubic-bezier(.22,1,.36,1)}
+  .gauge .ticks{display:flex;justify-content:space-between;margin-top:8px}
+  .gauge .ticks span{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);transition:color .4s}
+  .gauge .ticks span.hit{color:var(--ink)}
+  .temp-chip{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:12.5px;font-weight:600;letter-spacing:.03em;border-radius:100px;padding:8px 14px;border:1px solid var(--accent-deep);background:rgba(125,214,167,.10);color:var(--accent);transition:.4s}
+  .temp-chip .tdot{width:8px;height:8px;border-radius:50%;background:currentColor}
+
+  .invest{margin-top:18px;border-top:1px solid var(--line-soft);padding-top:16px}
+  .invest .il{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+  .invest .iv{font-family:var(--display);font-size:24px;font-weight:500;margin-top:4px}
+  .invest .ih{font-size:11px;color:var(--ink-soft);margin-top:2px}
+
+  .signals{margin-top:18px;border-top:1px solid var(--line-soft);padding-top:16px;display:grid;gap:10px}
+  .signals .sg{display:flex;align-items:center;gap:11px;font-size:13px;color:var(--ink-faint);transition:.3s}
+  .signals .sg .d{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;flex:0 0 auto;transition:.3s}
+  .signals .sg .d svg{width:11px;height:11px;stroke:#0a0c0d;stroke-width:3;opacity:0;transition:.3s}
+  .signals .sg.on{color:var(--ink)}
+  .signals .sg.on .d{background:var(--accent);border-color:var(--accent)}
+  .signals .sg.on .d svg{opacity:1}
+
+  .next-note{margin-top:16px;font-size:12.5px;color:var(--ink-soft);background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;padding:13px 15px;line-height:1.5}
+  .next-note b{color:var(--accent)}
+
+  .nav{display:flex;align-items:center;justify-content:space-between;margin-top:40px;gap:14px;flex-wrap:wrap}
+  .btn{font-family:var(--ui);font-size:14.5px;font-weight:600;letter-spacing:.02em;border:none;cursor:pointer;border-radius:100px;padding:15px 30px;transition:.28s;display:inline-flex;align-items:center;gap:10px}
+  .btn svg{width:17px;height:17px;stroke-width:2}
+  .btn-primary{background:linear-gradient(120deg,var(--accent),var(--accent-deep));color:#06251a;box-shadow:0 10px 30px var(--accent-glow)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px var(--accent-glow)}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;filter:grayscale(.4)}
+  .btn-ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--ink-soft);color:var(--ink)}
+  .hint{font-size:12px;color:var(--ink-faint);text-align:center;width:100%;margin-top:-8px}
+
+  /* summary + form */
+  .summary{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  @media(max-width:880px){.summary{grid-template-columns:1fr}}
+  .spec-card{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--panel);backdrop-filter:blur(12px);padding:26px}
+  .spec-card .crest{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line-soft);padding-bottom:18px;margin-bottom:18px}
+  .spec-card .crest .seal{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;background:rgba(125,214,167,.12);border:1px solid var(--accent-deep)}
+  .spec-card .crest .seal .n{font-family:var(--display);font-size:22px;color:var(--accent);line-height:1}
+  .spec-card .crest .ttl{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
+  .spec-card .crest .tier{font-family:var(--display);font-size:22px;font-weight:500}
+  .spec-row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
+  .spec-row .k{color:var(--ink-soft)} .spec-row .v{text-align:right;font-weight:500} .spec-row .v.acc{color:var(--accent)}
+
+  .salesview{margin-top:20px;border:1px dashed var(--alu);border-radius:14px;background:rgba(205,183,152,.05);padding:16px 18px}
+  .salesview .sv-h{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--alu);margin-bottom:12px}
+  .sv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:13px}
+  .sv-grid .k{color:var(--ink-soft)} .sv-grid .vv{font-weight:600;text-align:right}
+  .sv-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .sv-pills .pl{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;border-radius:100px;padding:4px 10px;border:1px solid var(--line-soft);color:var(--ink-faint)}
+  .sv-pills .pl.on{border-color:var(--accent-deep);background:rgba(125,214,167,.1);color:var(--accent)}
+  .sv-route{margin-top:12px;font-size:12.5px;color:var(--ink-soft)} .sv-route b{color:var(--alu)}
+
+  .form .fld{margin-bottom:14px}
+  .form label{display:block;font-size:12px;letter-spacing:.04em;color:var(--ink-soft);margin-bottom:7px}
+  .form input,.form textarea,.form select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;color:var(--ink);font-family:var(--ui);font-size:14.5px;transition:.25s}
+  .form input:focus,.form textarea:focus,.form select:focus{outline:none;border-color:var(--accent);background:var(--panel-strong)}
+  .form textarea{resize:vertical;min-height:80px}
+  .form .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.form .two{grid-template-columns:1fr}}
+  .form select option{background:#0f1213}
+
+  .success{text-align:center;padding:60px 20px;animation:rise .6s both}
+  .success .ring{width:96px;height:96px;border-radius:50%;margin:0 auto 24px;display:grid;place-items:center;background:rgba(125,214,167,.1);border:1px solid var(--accent-deep);animation:pop .7s cubic-bezier(.22,1.4,.36,1) both}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+  .success .ring svg{width:44px;height:44px;stroke:var(--accent);stroke-width:2.5}
+  .success h2{font-family:var(--display);font-size:34px;font-weight:400;margin-bottom:12px}
+  .success p{color:var(--ink-soft);max-width:500px;margin:0 auto 28px}
+  .success .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .btn-wa{background:#1f3d2e;color:var(--accent);border:1px solid var(--accent-deep)} .btn-wa:hover{background:#244633}
+
+  .foot{margin-top:60px;border-top:1px solid var(--line-soft);padding-top:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;color:var(--ink-faint);font-size:12px}
+  .foot a{color:var(--ink-soft);text-decoration:none} .foot a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="atmos"></div>
+<div class="grain"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="https://baytalshaffaf.com/wp-content/uploads/2024/02/logo-white-cropped-1-300x189.png" alt="Bayt Al Shaffaf" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <span class="fallback" style="display:none">Bayt Al Shaffaf</span>
+    </div>
+    <span class="badge">Project Qualifier</span>
+  </header>
+
+  <div class="stepper" id="stepper">
+    <div class="st"><div class="bar"><i></i></div><div class="lbl">01 / Project</div></div>
+    <div class="st"><div class="bar"><i></i></div><div class="lbl">02 / Scope</div></div>
+    <div class="st"><div class="bar"><i></i></div><div class="lbl">03 / Details</div></div>
+    <div class="st"><div class="bar"><i></i></div><div class="lbl">04 / Consultation</div></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="step show" data-step="0">
+    <div class="section-head">
+      <div class="eyebrow">Step One</div>
+      <h1>Scope your glass &amp; aluminium project in <em>under a minute.</em></h1>
+      <p class="lede">Answer a few quick questions and we will match you to the right system, give you an indicative investment band, and line up the right specialist. Start with what you are building.</p>
+    </div>
+    <div class="grid cols-3" id="projectGrid"></div>
+    <div class="nav">
+      <span></span>
+      <button class="btn btn-primary" data-next disabled>Continue
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="hint">Pick a project type to continue</div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step" data-step="1">
+    <div class="section-head">
+      <div class="eyebrow">Step Two</div>
+      <h1>What do you <em>need?</em></h1>
+      <p class="lede">Select every system your project involves. You can choose more than one. These are the systems Bayt Al Shaffaf fabricates and installs across the UAE.</p>
+    </div>
+    <div class="grid cols-3" id="systemGrid"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button>
+      <button class="btn btn-primary" data-next disabled>Add project details
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="hint">Select at least one system to continue</div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step" data-step="2">
+    <div class="section-head">
+      <div class="eyebrow">Step Three</div>
+      <h1>A few <em>project details.</em></h1>
+      <p class="lede">Each answer sharpens your project snapshot on the right and helps us prepare the right options before we speak.</p>
+    </div>
+    <div class="config">
+      <div>
+        <div class="opt-block"><div class="h"><span class="t">Project scale</span><span class="s">Size of works</span></div><div class="opt-row" id="qScale"></div></div>
+        <div class="opt-block"><div class="h"><span class="t">Timeline</span><span class="s">When you need it</span></div><div class="opt-row" id="qTime"></div></div>
+        <div class="opt-block"><div class="h"><span class="t">Indicative budget</span><span class="s">Helps us scope</span></div><div class="opt-row" id="qBudget"></div></div>
+        <div class="opt-block"><div class="h"><span class="t">Your role</span><span class="s">So we route you right</span></div><div class="opt-row" id="qRole"></div></div>
+        <div class="opt-block"><div class="h"><span class="t">Project stage</span><span class="s">Where you are now</span></div><div class="opt-row" id="qStage"></div></div>
+      </div>
+
+      <aside class="snap">
+        <div class="sc-top"><span class="lab">Project snapshot</span><span class="live"><span class="dot"></span>Live</span></div>
+        <div class="ready-big"><span id="readyNum">0</span><span class="u">%</span></div>
+        <div class="sc-sub">Project readiness</div>
+        <div class="gauge">
+          <div class="track"><i id="gaugeFill"></i></div>
+          <div class="ticks" id="gaugeTicks">
+            <span data-t="warm">Early</span><span data-t="hot">Active</span>
+            <span data-t="hot2">Strong</span><span data-t="prio">Priority</span>
+          </div>
+        </div>
+        <div class="temp-chip" id="tempChip"><span class="tdot"></span>Getting started</div>
+
+        <div class="invest">
+          <div class="il">Indicative investment</div>
+          <div class="iv" id="investVal">To be scoped</div>
+          <div class="ih">Refines as you add detail</div>
+        </div>
+
+        <div class="signals" id="signals">
+          <div class="sg" data-k="need"><span class="d"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7"/></svg></span>Scope defined</div>
+          <div class="sg" data-k="time"><span class="d"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7"/></svg></span>Timeline set</div>
+          <div class="sg" data-k="budget"><span class="d"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7"/></svg></span>Budget indicated</div>
+          <div class="sg" data-k="auth"><span class="d"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7"/></svg></span>Decision-maker</div>
+        </div>
+        <div class="next-note" id="nextNote">Complete the details and we will recommend your next step.</div>
+      </aside>
+    </div>
+    <div class="nav">
+      <button class="btn btn-ghost" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button>
+      <button class="btn btn-primary" data-next>See my snapshot
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="step" data-step="3">
+    <div class="section-head">
+      <div class="eyebrow">Step Four</div>
+      <h1>Your <em>project snapshot.</em></h1>
+      <p class="lede">Here is what we have. Share your contact details and we will reach out to scope it with you.</p>
+    </div>
+    <div class="summary">
+      <div class="spec-card">
+        <div class="crest">
+          <div class="seal"><span class="n" id="sealReady">0%</span></div>
+          <div><div class="ttl">Project status</div><div class="tier" id="sumTier">Getting started</div></div>
+        </div>
+        <div class="spec-row"><span class="k">Project type</span><span class="v" id="sumProject">-</span></div>
+        <div class="spec-row"><span class="k">Systems</span><span class="v" id="sumSystems">-</span></div>
+        <div class="spec-row"><span class="k">Scale</span><span class="v" id="sumScale">-</span></div>
+        <div class="spec-row"><span class="k">Timeline</span><span class="v" id="sumTime">-</span></div>
+        <div class="spec-row"><span class="k">Stage</span><span class="v" id="sumStage">-</span></div>
+        <div class="spec-row" style="border:none"><span class="k">Indicative investment</span><span class="v acc" id="sumInvest">-</span></div>
+
+        <div class="salesview">
+          <div class="sv-h">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>
+            What your sales team sees
+          </div>
+          <div class="sv-grid">
+            <span class="k">Lead score</span><span class="vv" id="svScore">0 / 100</span>
+            <span class="k">Temperature</span><span class="vv" id="svTemp">Cold</span>
+          </div>
+          <div class="sv-pills" id="svPills">
+            <span class="pl" data-k="need">Need</span><span class="pl" data-k="auth">Authority</span>
+            <span class="pl" data-k="budget">Budget</span><span class="pl" data-k="time">Timeline</span>
+          </div>
+          <div class="sv-route" id="svRoute">Routed to: <b>standard queue</b></div>
+        </div>
+      </div>
+
+      <div class="form">
+        <div class="two">
+          <div class="fld"><label>Full name</label><input id="fName" placeholder="Your name"></div>
+          <div class="fld"><label>Company</label><input id="fCompany" placeholder="Company / developer (optional)"></div>
+        </div>
+        <div class="two">
+          <div class="fld"><label>Email</label><input id="fEmail" type="email" placeholder="name@company.com"></div>
+          <div class="fld"><label>Phone / WhatsApp</label><input id="fPhone" placeholder="+971 ..."></div>
+        </div>
+        <div class="fld"><label>Project location</label><input id="fLoc" placeholder="e.g. Business Bay, Dubai"></div>
+        <div class="fld"><label>Anything else we should know</label><textarea id="fNotes" placeholder="Scope, deadlines, drawings available, site access, etc."></textarea></div>
+        <button class="btn btn-primary" id="bookBtn" style="width:100%;justify-content:center">Book a Consultation
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="hint" style="margin-top:14px">Your project snapshot is attached to this request automatically.</div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn btn-ghost" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back</button>
+      <span></span>
+    </div>
+  </section>
+
+  <!-- SUCCESS -->
+  <section class="step" data-step="4">
+    <div class="success">
+      <div class="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 13l4 4L19 7"/></svg></div>
+      <h2 id="successName">Request received.</h2>
+      <p id="successMsg">Your project snapshot and details are with the Bayt Al Shaffaf team.</p>
+      <div class="cta-row">
+        <a class="btn btn-wa" href="https://wa.me/971585262110" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.38 8.38 0 0 1-4-1L3 21l2-5.5a8.38 8.38 0 0 1-1-4A8.5 8.5 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg>
+          WhatsApp our team</a>
+        <a class="btn btn-ghost" href="tel:+971585262110">Call +971 58 526 2110</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>© 2024 Bayt Al Shaffaf · Glass &amp; Aluminium Contracting · Dubai, U.A.E</span>
+    <span><a href="https://baytalshaffaf.com/" target="_blank" rel="noopener">baytalshaffaf.com</a> · Demo tool</span>
+  </div>
+</div>
+
+<script>
+const ICON={
+  commercial:'<path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01"/>',
+  residential:'<path d="M3 11l9-8 9 8M5 10v10h14V10M9 20v-6h6v6"/>',
+  hospitality:'<path d="M3 21h18M5 21V8h14v13M9 21v-5h6v5M8 5h8l-1-2H9z"/>',
+  industrial:'<path d="M3 21h18M4 21V10l5 3V10l5 3V8l6 4v9"/>',
+  shopfront:'<path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-6h6v6"/>',
+  other:'<path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"/>',
+  curtain:'<path d="M4 3h16v18H4zM4 9h16M4 15h16M10 3v18M16 3v18"/>',
+  cladding:'<path d="M3 4h7v7H3zM14 4h7v7h-7zM3 13h7v7H3zM14 13h7v7h-7z"/>',
+  doors:'<path d="M3 21h18M6 21V4h6v17M12 4l6 2v15M9 12v.01"/>',
+  windows:'<path d="M4 4h16v16H4zM12 4v16M4 12h16"/>',
+  skylight:'<path d="M3 20l9-14 9 14zM7.5 20l4.5-7 4.5 7"/>',
+  balustrade:'<path d="M3 20h18M5 20V8M9 20V8M13 20V8M17 20V8M3 8h18"/>',
+  pergola:'<path d="M3 21V7l9-4 9 4v14M3 11h18M7 7v14M17 7v14"/>',
+  partition:'<path d="M4 4h16v16H4zM10 4v16M4 10h6"/>'
+};
+
+const PROJECTS=[
+  {id:'commercial', name:'Commercial', desc:'Offices, towers, mixed-use developments.', tag:'High value', ic:'commercial', w:18},
+  {id:'hospitality',name:'Hospitality',desc:'Hotels, F&B, retail and leisure.', tag:'Brand-led', ic:'hospitality', w:16},
+  {id:'industrial', name:'Industrial', desc:'Warehouses, logistics, facilities.', tag:'Functional', ic:'industrial', w:14},
+  {id:'residential',name:'Residential',desc:'Villas, apartments, private homes.', tag:'Bespoke', ic:'residential', w:10},
+  {id:'fitout',     name:'Fit-out / Retail', desc:'Storefronts and tenant interiors.', tag:'Shopfronts', ic:'shopfront', w:12},
+  {id:'other',      name:'Other',      desc:'Special-use or bespoke projects.', tag:'Custom', ic:'other', w:8}
+];
+
+const SYSTEMS=[
+  {id:'curtain',   name:'Curtain Walls', desc:'Full-height glazed façades.', tag:'Façade', ic:'curtain', s:10},
+  {id:'cladding',  name:'Glass & Aluminium Cladding', desc:'Cladding & rainscreen.', tag:'Envelope', ic:'cladding', s:9},
+  {id:'doors',     name:'Bi-Folding & Sliding Doors', desc:'Wide-span operable glazing.', tag:'Operable', ic:'doors', s:6},
+  {id:'windows',   name:'Windows & Casements', desc:'Thermally broken windows.', tag:'Glazing', ic:'windows', s:6},
+  {id:'skylight',  name:'Glass Skylights', desc:'Overhead daylighting.', tag:'Roof', ic:'skylight', s:7},
+  {id:'balustrade',name:'Glass Balustrades', desc:'Frameless glass railings.', tag:'Feature', ic:'balustrade', s:5},
+  {id:'pergola',   name:'Aluminium Pergola', desc:'Louvered shading structures.', tag:'Shading', ic:'pergola', s:5},
+  {id:'partition', name:'Office Partitions', desc:'Acoustic glass partitions.', tag:'Interior', ic:'partition', s:5},
+  {id:'shopfront', name:'Shopfronts', desc:'Retail entrance systems.', tag:'Storefront', ic:'shopfront', s:6}
+];
+
+const QS={
+  scale:[
+    {id:'small', n:'Small', d:'A room or a few units', w:4},
+    {id:'medium',n:'Medium',d:'A full home or floor', w:10},
+    {id:'large', n:'Large', d:'A whole building', w:16},
+    {id:'ent',   n:'Multi-building', d:'A development', w:20}
+  ],
+  time:[
+    {id:'now',   n:'Immediate', d:'0 to 1 month', w:16},
+    {id:'near',  n:'Near term', d:'1 to 3 months', w:12},
+    {id:'plan',  n:'Planning', d:'3 to 6 months', w:8},
+    {id:'expl',  n:'Exploring', d:'No fixed date', w:3}
+  ],
+  budget:[
+    {id:'b1', n:'Under 50k', d:'AED', w:4},
+    {id:'b2', n:'50k to 200k', d:'AED', w:9},
+    {id:'b3', n:'200k to 1M', d:'AED', w:15},
+    {id:'b4', n:'1M+', d:'AED', w:20},
+    {id:'b0', n:'Not sure yet', d:'Help me scope', w:5}
+  ],
+  role:[
+    {id:'owner', n:'Owner / Developer', d:'', w:14},
+    {id:'contractor', n:'Contractor / PM', d:'', w:14},
+    {id:'architect', n:'Architect / Consultant', d:'', w:9},
+    {id:'home', n:'Homeowner', d:'', w:9},
+    {id:'other', n:'Other', d:'', w:4}
+  ],
+  stage:[
+    {id:'award', n:'Ready to award', d:'Awarded or close', w:16},
+    {id:'tender',n:'Tender / pricing', d:'Getting quotes', w:13},
+    {id:'design',n:'Design / planning', d:'Still developing', w:8},
+    {id:'explore',n:'Just exploring', d:'Early ideas', w:3}
+  ]
+};
+
+const INVEST={b1:'Under AED 50k',b2:'AED 50k – 200k',b3:'AED 200k – 1M',b4:'AED 1M+'};
+const MAXRAW=18+20+20+16+20+14+16; // 124
+
+const S={step:0,project:null,systems:new Set(),scale:null,time:null,budget:null,role:null,stage:null};
+
+/* render grids */
+function cardHTML(o){return `<div class="card" data-id="${o.id}">
+  <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#0a0c0d"><path d="M5 13l4 4L19 7"/></svg></div>
+  <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${ICON[o.ic]}</svg></div>
+  <h3>${o.name}</h3><p>${o.desc}</p><span class="tag">${o.tag}</span></div>`;}
+document.getElementById('projectGrid').innerHTML=PROJECTS.map(cardHTML).join('');
+document.getElementById('systemGrid').innerHTML=SYSTEMS.map(cardHTML).join('');
+
+document.getElementById('projectGrid').addEventListener('click',e=>{
+  const c=e.target.closest('.card'); if(!c)return;
+  document.querySelectorAll('#projectGrid .card').forEach(x=>x.classList.remove('sel'));
+  c.classList.add('sel'); S.project=c.dataset.id; enableNext(0,true);
+});
+document.getElementById('systemGrid').addEventListener('click',e=>{
+  const c=e.target.closest('.card'); if(!c)return;
+  c.classList.toggle('sel');
+  c.classList.contains('sel')?S.systems.add(c.dataset.id):S.systems.delete(c.dataset.id);
+  enableNext(1, S.systems.size>0);
+});
+
+/* render qualifier rows */
+function optHTML(o){return `<div class="opt" data-id="${o.id}">
+  <span class="radio"></span><span class="meta"><span class="n">${o.n}</span>${o.d?`<span class="d">${o.d}</span>`:''}</span></div>`;}
+function mountQ(key,gid){
+  const el=document.getElementById(gid);
+  el.innerHTML=QS[key].map(optHTML).join('');
+  el.addEventListener('click',e=>{
+    const o=e.target.closest('.opt'); if(!o)return;
+    el.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+    o.classList.add('sel'); S[key]=o.dataset.id; recalc();
+  });
+}
+mountQ('scale','qScale');mountQ('time','qTime');mountQ('budget','qBudget');mountQ('role','qRole');mountQ('stage','qStage');
+
+/* scoring */
+function pick(key){return QS[key].find(x=>x.id===S[key]);}
+function compute(){
+  let raw=0;
+  const p=PROJECTS.find(x=>x.id===S.project); if(p)raw+=p.w;
+  let scope=0; S.systems.forEach(id=>{const s=SYSTEMS.find(x=>x.id===id); if(s)scope+=s.s;});
+  raw+=Math.min(scope,20);
+  ['scale','time','budget','role','stage'].forEach(k=>{const o=pick(k); if(o)raw+=o.w;});
+  const score=Math.round(raw/MAXRAW*100);
+  const sig={
+    need:S.systems.size>0,
+    time:!!S.time && S.time!=='expl',
+    budget:!!S.budget && S.budget!=='b0',
+    auth:S.role==='owner'||S.role==='contractor'
+  };
+  let temp,key;
+  if(score>=78){temp='Priority';key='prio';}
+  else if(score>=60){temp='Hot';key='hot2';}
+  else if(score>=42){temp='Warm';key='hot';}
+  else {temp='Cold';key='warm';}
+  // investment band
+  let inv='To be scoped';
+  if(S.budget&&INVEST[S.budget])inv=INVEST[S.budget];
+  else if(S.scale){
+    if(S.scale==='ent')inv='AED 500k+';
+    else if(S.scale==='large')inv='AED 250k – 1M';
+    else if(S.scale==='medium')inv='AED 80k – 300k';
+    else inv='AED 20k – 100k';
+  }
+  return {score,temp,key,sig,inv,scope};
+}
+
+const TICK={warm:0,hot:42,hot2:60,prio:78};
+function tween(el,to,dur=550,suf=''){
+  const from=parseFloat(el.dataset.v||'0');el.dataset.v=to;const start=performance.now();
+  (function f(n){const pr=Math.min(1,(n-start)/dur);const e=1-Math.pow(1-pr,3);
+   el.textContent=Math.round(from+(to-from)*e)+suf; if(pr<1)requestAnimationFrame(f);})(performance.now());
+}
+
+const TEMPCOPY={
+  Priority:{chip:'Priority project',note:'<b>You qualify for a same-week site visit.</b> A senior estimator will be assigned to your project.'},
+  Hot:{chip:'Strong project',note:'<b>We will prioritise your consultation</b> and prepare tailored options before we speak.'},
+  Warm:{chip:'Active project',note:'We will prepare a few options and walk you through them on your consultation.'},
+  Cold:{chip:'Early stage',note:'We will help you scope and plan from here, at your pace.'}
+};
+
+function recalc(){
+  const r=compute();
+  tween(document.getElementById('readyNum'),r.score);
+  document.getElementById('gaugeFill').style.width=r.score+'%';
+  document.querySelectorAll('#gaugeTicks span').forEach(s=>{
+    s.classList.toggle('hit', r.score>=TICK[s.dataset.t]);
+  });
+  const chip=document.getElementById('tempChip');
+  chip.innerHTML='<span class="tdot"></span>'+(TEMPCOPY[r.temp]?TEMPCOPY[r.temp].chip:'Getting started');
+  // chip colour shift by temp
+  let col=r.temp==='Cold'?'var(--cool)':r.temp==='Warm'?'var(--alu)':'var(--accent)';
+  chip.style.color=col; chip.style.borderColor=col;
+  chip.style.background = r.temp==='Cold'?'rgba(158,211,230,.08)':r.temp==='Warm'?'rgba(205,183,152,.08)':'rgba(125,214,167,.10)';
+  document.getElementById('investVal').textContent=r.inv;
+  Object.keys(r.sig).forEach(k=>{
+    document.querySelector(`#signals .sg[data-k="${k}"]`).classList.toggle('on',r.sig[k]);
+  });
+  document.getElementById('nextNote').innerHTML = r.score===0
+    ? 'Complete the details and we will recommend your next step.'
+    : (TEMPCOPY[r.temp]?TEMPCOPY[r.temp].note:'');
+}
+recalc();
+
+/* nav */
+const steps=[...document.querySelectorAll('.step')];
+const stepperEls=[...document.querySelectorAll('#stepper .st')];
+function enableNext(i,on){const b=steps[i].querySelector('[data-next]'); if(b)b.disabled=!on;
+  const h=steps[i].querySelector('.hint'); if(h&&on)h.style.display='none';}
+function go(n){
+  if(n<0||n>4)return;
+  steps.forEach(s=>s.classList.remove('show')); steps[n].classList.add('show'); S.step=n;
+  stepperEls.forEach((el,i)=>{el.classList.toggle('done',i<Math.min(n,4));el.classList.toggle('active',i===Math.min(n,3));});
+  if(n===3)buildSummary();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{if(!b.disabled)go(S.step+1);}));
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>go(S.step-1)));
+
+/* summary */
+function nameOf(arr,id){const o=arr.find(x=>x.id===id);return o?(o.name||o.n):'-';}
+function qName(key){const o=pick(key);return o?o.n:'Not specified';}
+function buildSummary(){
+  const r=compute();
+  document.getElementById('sealReady').textContent=r.score+'%';
+  document.getElementById('sumTier').textContent=TEMPCOPY[r.temp]?TEMPCOPY[r.temp].chip:'Getting started';
+  document.getElementById('sumProject').textContent=nameOf(PROJECTS,S.project);
+  const sys=[...S.systems].map(id=>nameOf(SYSTEMS,id));
+  document.getElementById('sumSystems').textContent=sys.length?sys.join(', '):'-';
+  document.getElementById('sumScale').textContent=qName('scale');
+  document.getElementById('sumTime').textContent=qName('time');
+  document.getElementById('sumStage').textContent=qName('stage');
+  document.getElementById('sumInvest').textContent=r.inv;
+  // sales view
+  document.getElementById('svScore').textContent=r.score+' / 100';
+  document.getElementById('svTemp').textContent=r.temp;
+  const tcol=r.temp==='Cold'?'var(--cool)':r.temp==='Warm'?'var(--alu)':'var(--accent)';
+  document.getElementById('svTemp').style.color=tcol;
+  Object.keys(r.sig).forEach(k=>{
+    document.querySelector(`#svPills .pl[data-k="${k}"]`).classList.toggle('on',r.sig[k]);
+  });
+  const priority=r.temp==='Priority'||r.temp==='Hot';
+  document.getElementById('svRoute').innerHTML='Routed to: <b>'+(priority?'priority queue → senior estimator':'standard queue → callback')+'</b>';
+}
+
+/* submit */
+document.getElementById('bookBtn').addEventListener('click',()=>{
+  const name=document.getElementById('fName').value.trim();
+  const email=document.getElementById('fEmail').value.trim();
+  if(!name||!email){
+    (name?document.getElementById('fEmail'):document.getElementById('fName')).focus();
+    const h=steps[3].querySelector('.hint'); h.textContent='Please add your name and email so we can reach you.'; h.style.color='var(--alu)'; return;
+  }
+  const r=compute();
+  const payload={
+    contact:{name,company:document.getElementById('fCompany').value,email,
+      phone:document.getElementById('fPhone').value,location:document.getElementById('fLoc').value,
+      notes:document.getElementById('fNotes').value},
+    project:{type:S.project,systems:[...S.systems],scale:S.scale,timeline:S.time,budget:S.budget,role:S.role,stage:S.stage},
+    qualification:{leadScore:r.score,temperature:r.temp,signals:r.sig,indicativeInvestment:r.inv,
+      route:(r.temp==='Priority'||r.temp==='Hot')?'priority':'standard'}
+  };
+  console.log('LEAD PAYLOAD →',payload);
+  document.getElementById('successName').textContent='Thank you, '+name.split(' ')[0]+'.';
+  document.getElementById('successMsg').textContent = (r.temp==='Priority'||r.temp==='Hot')
+    ? 'Your project looks like a strong fit. A senior estimator will reach out shortly to arrange a site visit. For anything urgent, reach us directly below.'
+    : 'Your project snapshot and details are with the Bayt Al Shaffaf team. We will be in touch to scope it with you. For anything urgent, reach us directly below.';
+  go(4);
+});
+</script>
+</body>
+</html>
